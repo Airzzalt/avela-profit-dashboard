@@ -13,14 +13,17 @@ Live profit tracking for the Avela store: Shopify sales minus Meta ad spend (AVE
 | `META_ACCESS_TOKEN` | Your Meta Marketing API access token |
 | `META_CAMPAIGN_IDS` | `120251693414250245` (AVELA — Wave 1). Comma-separate to add more campaigns later |
 | `SHOPIFY_STORE` | `vzyiuw-e0.myshopify.com` |
-| `SHOPIFY_ADMIN_TOKEN` | Admin API access token — see below |
+| `SHOPIFY_CLIENT_ID` | Client ID of your "Profit Dashboard" app (Dev Dashboard → app → Settings) |
+| `SHOPIFY_CLIENT_SECRET` | Client secret from the same page |
 | `DASH_PASSWORD` | Any password you choose. The site asks for it before showing anything (leave username blank). **Set this — the page shows your revenue and profit.** |
 
-### Getting the Shopify Admin token
+### Getting the Shopify credentials
 
-1. Shopify admin → **Settings → Apps and sales channels → Develop apps → Create an app** (name it e.g. "Profit Dashboard").
-2. **Configure Admin API scopes** → tick `read_orders` only → Save.
-3. **Install app** → reveal the **Admin API access token** (starts with `shpat_`) → copy it into Render. It is shown only once.
+1. In the Shopify **Dev Dashboard** (dev.shopify.com), create an app named e.g. "Profit Dashboard" with the `read_orders` scope, release a version, and install it on the store.
+2. Open the app → **Settings** → copy the **Client ID** and **Client secret** into Render.
+3. The server exchanges these for a ~24h Admin API token automatically (client credentials grant) and refreshes it before expiry — no manual token handling.
+
+(Legacy alternative: if your store still has admin-created custom apps with a permanent `shpat_` token, you can set `SHOPIFY_ADMIN_TOKEN` instead; it takes precedence.)
 
 ### Meta token notes
 

@@ -12,7 +12,9 @@ services:
         value: "120251693414250245"
       - key: SHOPIFY_STORE
         value: "vzyiuw-e0.myshopify.com"
-      - key: SHOPIFY_ADMIN_TOKEN
+      - key: SHOPIFY_CLIENT_ID
+        sync: false
+      - key: SHOPIFY_CLIENT_SECRET
         sync: false
       - key: DASH_PASSWORD
         sync: false

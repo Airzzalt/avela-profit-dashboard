@@ -7,7 +7,9 @@ const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN || '';
 const META_CAMPAIGN_IDS = (process.env.META_CAMPAIGN_IDS || '120251693414250245')
   .split(',').map(s => s.trim()).filter(Boolean);
 const SHOPIFY_STORE = process.env.SHOPIFY_STORE || 'vzyiuw-e0.myshopify.com';
-const SHOPIFY_ADMIN_TOKEN = process.env.SHOPIFY_ADMIN_TOKEN || '';
+const SHOPIFY_ADMIN_TOKEN = process.env.SHOPIFY_ADMIN_TOKEN || ''; // optional: legacy permanent shpat_ token
+const SHOPIFY_CLIENT_ID = process.env.SHOPIFY_CLIENT_ID || '';
+const SHOPIFY_CLIENT_SECRET = process.env.SHOPIFY_CLIENT_SECRET || '';
 const DASH_PASSWORD = process.env.DASH_PASSWORD || '';
 const PORT = process.env.PORT || 3000;
 
@@ -66,12 +68,45 @@ app.get('/api/meta', async (req, res) => {
   }
 });
 
+// --- Shopify auth: permanent token, or client credentials grant (Dev Dashboard apps) ---
+// Dev Dashboard apps get no permanent shpat_ token; we exchange client_id+client_secret
+// for a ~24h token and cache it, refreshing 10 minutes before expiry.
+let cachedToken = null; // { token, expiresAt }
+
+async function getShopifyToken() {
+  if (SHOPIFY_ADMIN_TOKEN) return SHOPIFY_ADMIN_TOKEN;
+  if (!SHOPIFY_CLIENT_ID || !SHOPIFY_CLIENT_SECRET) {
+    throw new Error('Set SHOPIFY_CLIENT_ID + SHOPIFY_CLIENT_SECRET (or SHOPIFY_ADMIN_TOKEN) on the server');
+  }
+  if (cachedToken && Date.now() < cachedToken.expiresAt) return cachedToken.token;
+
+  const shop = SHOPIFY_STORE.replace(/\.myshopify\.com$/, '');
+  const r = await fetch(`https://${shop}.myshopify.com/admin/oauth/access_token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      client_id: SHOPIFY_CLIENT_ID,
+      client_secret: SHOPIFY_CLIENT_SECRET,
+      grant_type: 'client_credentials',
+    }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok || !data.access_token) {
+    throw new Error('Shopify token exchange failed: ' + (data.error_description || data.error || r.status));
+  }
+  cachedToken = {
+    token: data.access_token,
+    expiresAt: Date.now() + Math.max((data.expires_in || 86399) - 600, 60) * 1000,
+  };
+  return cachedToken.token;
+}
+
 // --- Shopify: orders in range (Admin GraphQL) ---
 app.get('/api/shopify', async (req, res) => {
   try {
     const { since, until } = req.query; // YYYY-MM-DD, interpreted as Perth days
     if (!since || !until) return res.status(400).json({ error: 'since and until (YYYY-MM-DD) required' });
-    if (!SHOPIFY_ADMIN_TOKEN) return res.status(500).json({ error: 'SHOPIFY_ADMIN_TOKEN not set on the server' });
+    const token = await getShopifyToken();
 
     const search = `created_at:>='${since}T00:00:00+08:00' AND created_at:<='${until}T23:59:59+08:00'`;
     const orders = [];
@@ -99,7 +134,7 @@ app.get('/api/shopify', async (req, res) => {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-Shopify-Access-Token': SHOPIFY_ADMIN_TOKEN,
+          'X-Shopify-Access-Token': token,
         },
         body: JSON.stringify({ query, variables: { search, cursor } }),
       });
@@ -132,7 +167,7 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     meta: !!META_ACCESS_TOKEN,
-    shopify: !!SHOPIFY_ADMIN_TOKEN,
+    shopify: !!(SHOPIFY_ADMIN_TOKEN || (SHOPIFY_CLIENT_ID && SHOPIFY_CLIENT_SECRET)),
     campaigns: META_CAMPAIGN_IDS,
     store: SHOPIFY_STORE,
   });
