@@ -1,4 +1,4 @@
-const CACHE = 'avela-profit-v1';
+const CACHE = 'avela-profit-v2';
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/manifest.webmanifest',
   '/icons/icon.svg', '/icons/shopify.svg', '/icons/meta.svg', '/icons/calc.svg'];
 
