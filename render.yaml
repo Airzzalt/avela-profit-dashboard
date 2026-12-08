@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: avela-profit
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: META_ACCESS_TOKEN
+        sync: false
+      - key: META_CAMPAIGN_IDS
+        value: "120251693414250245"
+      - key: SHOPIFY_STORE
+        value: "vzyiuw-e0.myshopify.com"
+      - key: SHOPIFY_ADMIN_TOKEN
+        sync: false
+      - key: DASH_PASSWORD
+        sync: false

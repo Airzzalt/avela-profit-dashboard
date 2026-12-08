@@ -1,0 +1,16 @@
+{
+  "name": "avela-profit-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Live profit dashboard for Avela (Shopify + Meta Ads)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}

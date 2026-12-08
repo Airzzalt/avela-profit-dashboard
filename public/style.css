@@ -1,0 +1,103 @@
+:root {
+  --bg: #f4f6f8;
+  --card: #ffffff;
+  --text: #0f172a;
+  --muted: #64748b;
+  --green: #0d9488;
+  --red: #e11d48;
+  --line: #3b82f6;
+  --accent: #0f766e;
+  --radius: 14px;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-bottom: 40px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, #0f766e, #14b8a6);
+  color: #fff; font-weight: 700; font-size: 22px;
+  display: grid; place-items: center;
+}
+h1 { font-size: 18px; }
+#subtitle { font-size: 12px; color: var(--muted); }
+.ranges { display: flex; gap: 6px; flex-wrap: wrap; }
+.ranges button {
+  border: 1px solid #e2e8f0; background: var(--card); color: var(--text);
+  padding: 7px 12px; border-radius: 9px; font-size: 13px; cursor: pointer;
+}
+.ranges button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.ranges button.ghost { border-style: dashed; color: var(--muted); }
+
+main { padding: 0 20px; max-width: 1280px; margin: 0 auto; }
+.status {
+  background: #fef3c7; border: 1px solid #fcd34d; color: #92400e;
+  padding: 10px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 13px;
+}
+.status.error { background: #fee2e2; border-color: #fca5a5; color: #991b1b; }
+.hidden { display: none; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+.tile {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px 18px 8px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, .06);
+}
+.tile.highlight { background: #ecfdf5; outline: 2px solid #99f6e4; }
+.tile .head { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; }
+.tile .head img { width: 16px; height: 16px; }
+.tile .delta { font-size: 12px; font-weight: 600; margin-left: auto; }
+.delta.up { color: var(--green); }
+.delta.down { color: var(--red); }
+.tile .value { font-size: 34px; font-weight: 800; margin: 10px 0 2px; letter-spacing: -0.5px; }
+.tile svg { width: 100%; height: 64px; display: block; }
+.tile polyline { fill: none; stroke: var(--line); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+
+.orders-card {
+  margin-top: 20px; background: var(--card); border-radius: var(--radius);
+  padding: 18px; box-shadow: 0 1px 3px rgba(15, 23, 42, .06); overflow-x: auto;
+}
+.orders-card h2 { font-size: 15px; margin-bottom: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th { text-align: left; color: var(--muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid #e2e8f0; }
+td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; }
+td.neg { color: var(--red); font-weight: 600; }
+td.pos { color: var(--green); font-weight: 600; }
+
+dialog {
+  border: none; border-radius: 16px; padding: 22px; width: min(440px, 92vw);
+  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+}
+dialog::backdrop { background: rgba(15,23,42,.45); }
+dialog h2 { font-size: 16px; margin-bottom: 14px; }
+dialog label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13.5px; margin: 8px 0; }
+dialog input { width: 110px; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+dialog fieldset { border: 1px solid #e2e8f0; border-radius: 10px; padding: 8px 12px; margin: 10px 0; }
+dialog legend { font-size: 12px; color: var(--muted); padding: 0 6px; }
+dialog menu { display: flex; justify-content: flex-end; gap: 8px; padding: 0; margin-top: 14px; }
+dialog button { padding: 8px 16px; border-radius: 9px; border: none; cursor: pointer; font-size: 14px; }
+#saveSettings { background: var(--accent); color: #fff; }
+dialog .ghost { background: #f1f5f9; }
+
+@media (max-width: 600px) {
+  .tile .value { font-size: 28px; }
+  header { padding: 14px; }
+  main { padding: 0 12px; }
+}
